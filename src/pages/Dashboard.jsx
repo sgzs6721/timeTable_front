@@ -3564,7 +3564,8 @@ const Dashboard = ({ user }) => {
     // 从sessionStorage读取上次的viewMode，默认为'instance'
     const [viewMode, setViewMode] = useState(() => {
       try {
-        return sessionStorage.getItem('dashboard_viewMode') || 'instance';
+        const savedMode = sessionStorage.getItem('dashboard_viewMode');
+        return savedMode === 'template' ? 'template' : 'instance';
       } catch {
         return 'instance';
       }
@@ -3998,11 +3999,6 @@ const Dashboard = ({ user }) => {
       await fetchWeeklyScheduleData('template', studentOperationRules);
     };
     
-    // 切换到体验课程视图
-    const switchToTrialView = async () => {
-      await fetchWeeklyScheduleData('trial', studentOperationRules);
-    };
-    
     const renderScheduleCell = (schedules, day) => {
       const filteredByView = (schedules || []).filter(s => {
         if (viewMode === 'template') {
@@ -4246,15 +4242,6 @@ const Dashboard = ({ user }) => {
         extra={
           <div>
             <Space.Compact>
-              <Button
-                size="small"
-                type={viewMode==='trial' ? 'primary' : 'default'}
-                loading={weeklyScheduleLoading && viewMode !== 'trial'}
-                disabled={weeklyScheduleLoading}
-                onClick={switchToTrialView}
-              >
-                体验
-              </Button>
               <Button
                 size="small"
                 type={viewMode==='instance' ? 'primary' : 'default'}
